@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Lucky Draw with Trung Đức - Thảo Vi</title>
+
+<!-- Font Lexend -->
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --accent:#dc3545;
+    --shadow: 0 8px 24px rgba(0,0,0,0.08);
+    --glow: 0 0 22px rgba(220,53,69,0.55);
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    background:#fff;
+    font-family:'Lexend', sans-serif;
+    color:#111;
+  }
+
+  .wrap {
+    min-height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:40px 20px;
+  }
+
+  .card {
+    width:700px;
+    max-width:95%;
+    background:#fff;
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    padding:34px;
+    text-align:center;
+  }
+
+  h1{
+    margin:0;
+    font-size:30px;
+    font-weight:800;
+    white-space:pre-line; /* cho xuống dòng */
+    line-height:1.2;
+  }
+
+  .slots{
+    display:flex;
+    gap:20px;
+    justify-content:center;
+    margin:38px 0;
+  }
+
+  .slot{
+    width:150px;
+    height:150px;
+    background:#ffffff;
+    border:3px solid #e5e5e5;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 6px 22px rgba(0,0,0,0.05);
+    transition: transform .25s ease, box-shadow .25s;
+  }
+
+  .slot.win{
+    transform: translateY(-6px);
+    box-shadow: var(--glow);
+    border-color: var(--accent);
+    animation: glowPulse 0.9s infinite alternate;
+  }
+
+  @keyframes glowPulse {
+    from { box-shadow:0 0 12px rgba(220,53,69,0.35); }
+    to   { box-shadow:0 0 26px rgba(220,53,69,0.7); }
+  }
+
+  .num{
+    font-size:70px;
+    font-weight:900;
+    color:var(--accent);
+    transition: opacity .15s;
+  }
+
+  button{
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    padding:16px 40px;
+    border-radius:10px;
+    font-size:20px;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow:0 8px 18px rgba(220,53,69,0.25);
+  }
+
+  button:disabled{
+    opacity:0.5;
+    cursor:not-allowed;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="card">
+
+    <h1>Lucky Draw with
+Trung Đức - Thảo Vi</h1>
+
+    <div class="slots">
+      <div class="slot" id="slot1"><div class="num" id="num1">?</div></div>
+      <div class="slot" id="slot2"><div class="num" id="num2">?</div></div>
+      <div class="slot" id="slot3"><div class="num" id="num3">?</div></div>
+    </div>
+
+    <button id="spinBtn">QUAY SỐ</button>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  const MIN = 1;
+  const MAX = 540;
+
+  const slots = [
+    { box: document.getElementById("slot1"), num: document.getElementById("num1") },
+    { box: document.getElementById("slot2"), num: document.getElementById("num2") },
+    { box: document.getElementById("slot3"), num: document.getElementById("num3") }
+  ];
+
+  const spinBtn = document.getElementById("spinBtn");
+  let spinning = false;
+
+  // -----------------------------
+  // ÂM THANH (Base64)
+  // -----------------------------
+  const soundSpin = new Audio("data:audio/wav;base64,UklGRhQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YRAAAAAA/////wAAAAD///8AAAAA/////wAAAAD///8AAAAA");
+  const soundStop = new Audio("data:audio/wav;base64,UklGRhQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YRAAAAAA8PDw8PDw8PDw8PDw8PDw8PDw8A==");
+  soundSpin.loop = true;
+
+  function rand(min,max){
+    return Math.floor(Math.random() * (max-min+1)) + min;
+  }
+
+  function animateDigit(el){
+    return setInterval(()=>{ 
+      el.textContent = Math.floor(Math.random()*10);
+    },60);
+  }
+
+  spinBtn.addEventListener("click", async()=>{
+    if(spinning) return;
+    spinning = true;
+    spinBtn.disabled = true;
+
+    // reset effect
+    slots.forEach(s=> s.box.classList.remove("win"));
+
+    // play spin sound
+    soundSpin.currentTime = 0;
+    soundSpin.play();
+
+    const value = rand(MIN,MAX);
+    const digits = String(value).padStart(3,"0").split("");
+
+    const intervals = slots.map(s => animateDigit(s.num));
+
+    const delays = [1200, 1900, 2600];
+
+    for(let i=0;i<3;i++){
+      await new Promise(r => setTimeout(r, i===0 ? delays[0] : delays[i]-delays[i-1]));
+
+      clearInterval(intervals[i]);
+      slots[i].num.textContent = digits[i];
+
+      // hiệu ứng sáng
+      slots[i].box.classList.add("win");
+
+      // âm thanh dừng ô
+      soundStop.currentTime = 0;
+      soundStop.play();
+    }
+
+    soundSpin.pause();
+
+    setTimeout(()=>{
+      spinning = false;
+      spinBtn.disabled = false;
+    },350);
+  });
+
+})();
+</script>
+
+</body>
+</html>
